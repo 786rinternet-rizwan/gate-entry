@@ -65,7 +65,7 @@
       background: #dc2626; color: #fff; border: none; padding: 10px 14px;
       border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer;
     }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
     .refresh-btn {
       width: 100%; padding: 10px; background: #e5e7eb; border: none; border-radius: 8px;
       font-weight: 600; cursor: pointer; margin-bottom: 12px;
@@ -76,10 +76,10 @@
 
   <div class="header">
     <h1>Digital Gate Entry</h1>
-    <p>Fast IN / OUT Register</p>
+    <p id="headerSub">Fast IN / OUT Register</p>
   </div>
 
-  <div class="tabs">
+  <div class="tabs" id="tabsBar">
     <div class="tab active" id="tab-in" onclick="switchTab('in')">+ New Entry (IN)</div>
     <div class="tab" id="tab-out" onclick="switchTab('out')">Inside Now (<span id="count">0</span>)</div>
   </div>
@@ -142,16 +142,28 @@
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxhoqyc05QXbPI3MeQsJqNKzi-lPYX2fvrj1rkFBmg2aD0otf9LaM1S0b-3MPgWWJhKWg/exec";
     let selectedCompany = "";
 
-    // Page khulte hi pehle se save naam/number auto-fill karein
+    // URL check karein: agar ?mode=guest hai toh sirf Entry Form dikhayein
+    const urlParams = new URLSearchParams(window.location.search);
+    const isGuestMode = urlParams.get("mode") === "guest";
+
     window.onload = function() {
+      if (isGuestMode) {
+        document.getElementById("tabsBar").classList.add("hidden");
+        document.getElementById("view-out").classList.add("hidden");
+        document.getElementById("headerSub").textContent = "Self Entry (QR Check-In)";
+      } else {
+        loadActiveList();
+      }
+
+      // Page khulte hi pehle se save naam/number auto-fill karein
       const savedName = localStorage.getItem("gate_name");
       const savedMobile = localStorage.getItem("gate_mobile");
       if (savedName) document.getElementById("name").value = savedName;
       if (savedMobile) document.getElementById("mobile").value = savedMobile;
-      loadActiveList();
     };
 
     function switchTab(tab) {
+      if (isGuestMode) return;
       document.getElementById("tab-in").classList.toggle("active", tab === "in");
       document.getElementById("tab-out").classList.toggle("active", tab === "out");
       document.getElementById("view-in").classList.toggle("hidden", tab !== "in");
@@ -181,7 +193,6 @@
       if (!name) return showMsg("Naam likhna zaroori hai!", false);
       if (!flat) return showMsg("Flat number likhna zaroori hai!", false);
 
-      // Phone mein save karein taaki agli baar auto-fill ho
       localStorage.setItem("gate_name", name);
       localStorage.setItem("gate_mobile", mobile);
 
@@ -204,7 +215,7 @@
         if (result.status === "success") {
           showMsg(`Entry Saved! (${selectedCompany} - ${flat}) Time: ${result.inTime}`, true);
           document.getElementById("flat").value = "";
-          loadActiveList();
+          if (!isGuestMode) loadActiveList();
         } else {
           showMsg("Error: " + (result.message || "Save nahi hua"), false);
         }
@@ -217,6 +228,7 @@
     }
 
     async function loadActiveList() {
+      if (isGuestMode) return;
       const listEl = document.getElementById("activeList");
       listEl.innerHTML = "<div class='card' style='text-align:center'>Loading...</div>";
       try {
