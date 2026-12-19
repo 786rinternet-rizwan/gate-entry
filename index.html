@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gate Entry Register</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #f3f4f6; color: #111827; padding-bottom: 40px; }
+    .header { background: #1e293b; color: #fff; padding: 16px; text-align: center; }
+    .header h1 { margin: 0; font-size: 20px; }
+    .header p { margin: 4px 0 0; font-size: 13px; color: #cbd5e1; }
+    
+    .tabs { display: flex; background: #fff; border-bottom: 1px solid #e5e7eb; position: sticky; top: 0; z-index: 10; }
+    .tab { flex: 1; padding: 14px; text-align: center; font-weight: 600; cursor: pointer; border-bottom: 3px solid transparent; color: #6b7280; }
+    .tab.active { color: #2563eb; border-bottom-color: #2563eb; background: #eff6ff; }
+    
+    .container { max-width: 500px; margin: 16px auto; padding: 0 12px; }
+    .card { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 14px; }
+    
+    .section-title { font-size: 13px; font-weight: 700; color: #4b5563; text-transform: uppercase; margin: 10px 0 8px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .btn-company {
+      border: 2px solid #e5e7eb; background: #fff; padding: 10px 4px; border-radius: 10px;
+      font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; transition: 0.15s;
+    }
+    .btn-company.selected { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; transform: scale(1.02); }
+    
+    /* Brand accent borders */
+    .c-zomato { border-left: 5px solid #e23744; }
+    .c-swiggy { border-left: 5px solid #fc8019; }
+    .c-blinkit { border-left: 5px solid #f8cb46; }
+    .c-instamart { border-left: 5px solid #ff5200; }
+    .c-zepto { border-left: 5px solid #3c006b; }
+    .c-jiomart { border-left: 5px solid #0078ad; }
+    .c-amazon { border-left: 5px solid #ff9900; }
+    .c-flipkart { border-left: 5px solid #2874f0; }
+    .c-meesho { border-left: 5px solid #9f2089; }
+
+    label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 4px; color: #374151; }
+    input {
+      width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px;
+      font-size: 15px; outline: none;
+    }
+    input:focus { border-color: #2563eb; }
+    
+    .btn-submit {
+      width: 100%; margin-top: 16px; padding: 14px; background: #16a34a; color: #fff;
+      border: none; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer;
+    }
+    .btn-submit:disabled { background: #9ca3af; }
+    
+    .msg { margin-top: 12px; padding: 10px; border-radius: 8px; font-size: 14px; text-align: center; display: none; }
+    .msg.ok { display: block; background: #dcfce7; color: #166534; }
+    .msg.err { display: block; background: #fee2e2; color: #991b1b; }
+
+    .entry-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px; border: 1px solid #e5e7eb; border-radius: 10px; margin-bottom: 10px; background: #fff;
+    }
+    .entry-info b { font-size: 15px; display: block; }
+    .entry-info span { font-size: 13px; color: #4b5563; display: block; margin-top: 2px; }
+    .badge { display: inline-block; background: #e0e7ff; color: #3730a3; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; margin-right: 4px; }
+    .btn-out {
+      background: #dc2626; color: #fff; border: none; padding: 10px 14px;
+      border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .hidden { display: none; }
+    .refresh-btn {
+      width: 100%; padding: 10px; background: #e5e7eb; border: none; border-radius: 8px;
+      font-weight: 600; cursor: pointer; margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>Digital Gate Entry</h1>
+    <p>Fast IN / OUT Register</p>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" id="tab-in" onclick="switchTab('in')">+ New Entry (IN)</div>
+    <div class="tab" id="tab-out" onclick="switchTab('out')">Inside Now (<span id="count">0</span>)</div>
+  </div>
+
+  <div class="container">
+    <!-- TAB 1: NEW ENTRY -->
+    <div id="view-in" class="card">
+      <div class="section-title">1. Company / Type Chunein</div>
+      
+      <div class="section-title" style="font-size:11px; margin-top:6px;">Food & Grocery</div>
+      <div class="grid">
+        <div class="btn-company c-zomato" onclick="selectCompany(this, 'Zomato')">Zomato</div>
+        <div class="btn-company c-swiggy" onclick="selectCompany(this, 'Swiggy')">Swiggy</div>
+        <div class="btn-company c-blinkit" onclick="selectCompany(this, 'Blinkit')">Blinkit</div>
+        <div class="btn-company c-instamart" onclick="selectCompany(this, 'Instamart')">Instamart</div>
+        <div class="btn-company c-zepto" onclick="selectCompany(this, 'Zepto')">Zepto</div>
+        <div class="btn-company c-jiomart" onclick="selectCompany(this, 'JioMart')">JioMart</div>
+        <div class="btn-company" onclick="selectCompany(this, 'BigBasket')">BigBasket</div>
+      </div>
+
+      <div class="section-title" style="font-size:11px; margin-top:12px;">Parcel & Courier</div>
+      <div class="grid">
+        <div class="btn-company c-amazon" onclick="selectCompany(this, 'Amazon')">Amazon</div>
+        <div class="btn-company c-flipkart" onclick="selectCompany(this, 'Flipkart')">Flipkart</div>
+        <div class="btn-company c-meesho" onclick="selectCompany(this, 'Meesho')">Meesho</div>
+        <div class="btn-company" onclick="selectCompany(this, 'BlueDart')">BlueDart</div>
+        <div class="btn-company" onclick="selectCompany(this, 'Delhivery')">Delhivery</div>
+        <div class="btn-company" onclick="selectCompany(this, 'Courier')">Courier</div>
+      </div>
+
+      <div class="section-title" style="font-size:11px; margin-top:12px;">Other</div>
+      <div class="grid">
+        <div class="btn-company" onclick="selectCompany(this, 'Guest')">Guest</div>
+        <div class="btn-company" onclick="selectCompany(this, 'Milk / Paper')">Milk / Paper</div>
+        <div class="btn-company" onclick="selectCompany(this, 'Plumber / Elec')">Plumber / Elec</div>
+        <div class="btn-company" onclick="selectCompany(this, 'Other')">Other</div>
+      </div>
+
+      <label>2. Naam (Name)</label>
+      <input type="text" id="name" placeholder="Apna naam likhein" />
+
+      <label>3. Mobile Number</label>
+      <input type="tel" id="mobile" placeholder="10 digit mobile number" maxlength="10" />
+
+      <label>4. Flat / Room Number</label>
+      <input type="text" id="flat" placeholder="e.g. A-204 ya 102" />
+
+      <button class="btn-submit" id="submitBtn" onclick="submitEntry()">Submit IN Entry</button>
+      <div id="statusMsg" class="msg"></div>
+    </div>
+
+    <!-- TAB 2: INSIDE NOW (OUT) -->
+    <div id="view-out" class="hidden">
+      <button class="refresh-btn" onclick="loadActiveList()">↻ Refresh List</button>
+      <div id="activeList"></div>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxhoqyc05QXbPI3MeQsJqNKzi-lPYX2fvrj1rkFBmg2aD0otf9LaM1S0b-3MPgWWJhKWg/exec";
+    let selectedCompany = "";
+
+    // Page khulte hi pehle se save naam/number auto-fill karein
+    window.onload = function() {
+      const savedName = localStorage.getItem("gate_name");
+      const savedMobile = localStorage.getItem("gate_mobile");
+      if (savedName) document.getElementById("name").value = savedName;
+      if (savedMobile) document.getElementById("mobile").value = savedMobile;
+      loadActiveList();
+    };
+
+    function switchTab(tab) {
+      document.getElementById("tab-in").classList.toggle("active", tab === "in");
+      document.getElementById("tab-out").classList.toggle("active", tab === "out");
+      document.getElementById("view-in").classList.toggle("hidden", tab !== "in");
+      document.getElementById("view-out").classList.toggle("hidden", tab !== "out");
+      if (tab === "out") loadActiveList();
+    }
+
+    function selectCompany(el, name) {
+      document.querySelectorAll(".btn-company").forEach(b => b.classList.remove("selected"));
+      el.classList.add("selected");
+      selectedCompany = name;
+    }
+
+    function showMsg(text, isOk) {
+      const m = document.getElementById("statusMsg");
+      m.textContent = text;
+      m.className = "msg " + (isOk ? "ok" : "err");
+      setTimeout(() => { m.style.display = "none"; }, 4000);
+    }
+
+    async function submitEntry() {
+      const name = document.getElementById("name").value.trim();
+      const mobile = document.getElementById("mobile").value.trim();
+      const flat = document.getElementById("flat").value.trim();
+
+      if (!selectedCompany) return showMsg("Pehle upar se Company / Type chunein!", false);
+      if (!name) return showMsg("Naam likhna zaroori hai!", false);
+      if (!flat) return showMsg("Flat number likhna zaroori hai!", false);
+
+      // Phone mein save karein taaki agli baar auto-fill ho
+      localStorage.setItem("gate_name", name);
+      localStorage.setItem("gate_mobile", mobile);
+
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "IN",
+            name: name,
+            mobile: mobile,
+            company: selectedCompany,
+            flat: flat
+          })
+        });
+        const result = await res.json();
+        if (result.status === "success") {
+          showMsg(`Entry Saved! (${selectedCompany} - ${flat}) Time: ${result.inTime}`, true);
+          document.getElementById("flat").value = "";
+          loadActiveList();
+        } else {
+          showMsg("Error: " + (result.message || "Save nahi hua"), false);
+        }
+      } catch (e) {
+        showMsg("Network error! Dubara try karein.", false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Submit IN Entry";
+      }
+    }
+
+    async function loadActiveList() {
+      const listEl = document.getElementById("activeList");
+      listEl.innerHTML = "<div class='card' style='text-align:center'>Loading...</div>";
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const result = await res.json();
+        const items = result.data || [];
+        document.getElementById("count").textContent = items.length;
+
+        if (items.length === 0) {
+          listEl.innerHTML = "<div class='card' style='text-align:center; color:#6b7280;'>Abhi koi andar nahi hai.</div>";
+          return;
+        }
+
+        listEl.innerHTML = items.reverse().map(item => `
+          <div class="entry-item" id="row-${item.id}">
+            <div class="entry-info">
+              <b><span class="badge">${item.company}</span> ${item.name}</b>
+              <span>Flat: <b>${item.flat}</b> | 📞 ${item.mobile || '-'}</span>
+              <span>IN: ${item.inTime}</span>
+            </div>
+            <button class="btn-out" onclick="markOut('${item.id}', this)">OUT</button>
+          </div>
+        `).join("");
+      } catch (e) {
+        listEl.innerHTML = "<div class='card' style='text-align:center; color:#dc2626;'>List load nahi hui. Refresh dabayein.</div>";
+      }
+    }
+
+    async function markOut(id, btn) {
+      btn.disabled = true;
+      btn.textContent = "...";
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "OUT", id: id })
+        });
+        const result = await res.json();
+        if (result.status === "success") {
+          loadActiveList();
+        } else {
+          alert("OUT mark nahi hua: " + result.message);
+          btn.disabled = false;
+          btn.textContent = "OUT";
+        }
+      } catch (e) {
+        alert("Network error!");
+        btn.disabled = false;
+        btn.textContent = "OUT";
+      }
+    }
+  </script>
+</body>
+</html>
